@@ -1,0 +1,33 @@
+{
+  "summary": "Backend smoke-tested. Auth (session/me/unauth) works correctly with MongoDB-seeded session_token. However, ALL LLM-dependent endpoints (resume upload, github, linkedin, aggregate, interview start/answer) fail with HTTP 502 because the configured EMERGENT_LLM_KEY has exhausted its budget. Testing halted at resume upload — every downstream endpoint depends on llm_json() so retesting the rest is pointless until the key is refreshed.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/session with bogus session_id -> 401 {\"detail\":\"Invalid session_id\"}",
+    "GET /api/auth/me without cookie/token -> 401 {\"detail\":\"Not authenticated\"}",
+    "GET /api/auth/me with seeded Bearer token -> 200, returns user object and has_profile=false",
+    "MongoDB session seeding pattern from /app/memory/test_credentials.md works (Authorization: Bearer <session_token> is accepted)"
+  ],
+  "failed": [
+    {
+      "area": "LLM integration (emergentintegrations -> litellm -> OpenAI proxy)",
+      "issue": "All LLM calls fail with 'litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.0, Max budget: 0.0'. The endpoint POST /api/profile/resume returns HTTP 502 {\"detail\":\"LLM error: ...Budget has been exceeded...\"}. Same failure path will hit /api/profile/github, /api/profile/linkedin, /api/profile/aggregate, /api/interview/start, /api/interview/{id}/answer.",
+      "evidence": "backend traceback in /var/log/supervisor/backend.err.log: ChatError: Failed to generate chat completion: litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.0, Max budget: 0.0. Also confirmed via curl POST /api/profile/resume with a valid TXT resume -> 502.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "Test coverage (blocked)",
+      "issue": "Could not verify: resume ATS score shape, github analysis, linkedin parsing, profile aggregate, interview start/answer/mcq/final_score/recommendation, GET /api/interview/{id}, GET /api/interviews, /api/interview/{id}/flag trust_score. All require the LLM to function or a prior LLM step to succeed.",
+      "evidence": "Blocked on the LLM budget issue above.",
+      "priority": "HIGH"
+    }
+  ],
+  "action_items": [
+    "Refresh/replace EMERGENT_LLM_KEY in /app/backend/.env (current key sk-emergent-45dC44f242aE7507fB has $0 max budget) OR ensure the account tied to it has budget provisioned.",
+    "After key is fixed, restart backend (sudo supervisorctl restart backend) and rerun profile + interview flow tests.",
+    "Consider: add a graceful fallback / clearer 5xx error message to end-users when LLM budget is exhausted (currently returns opaque 502)."
+  ],
+  "success_rate": {"backend": "27% (3/11 endpoints verified — auth only)", "frontend": "not tested"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "test_credentials": "Seeded via mongosh per /app/memory/test_credentials.md. session_token=test_session_1782930261194, user_id=test-user-1782930261194."
+}
