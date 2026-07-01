@@ -1,0 +1,27 @@
+{
+  "summary": "Backend re-tested after EMERGENT_LLM_KEY refresh. All 11 LLM-dependent endpoints now pass end-to-end: resume ATS+parse, GitHub analysis (torvalds), LinkedIn parse, profile aggregate, GET profile/me, full interview flow (4 technical + 3 MCQ), final_score with recommendation, GET session, GET list, and proctoring flag. LLM key is healthy (no 502 budget errors).",
+  "tested_scope": ["backend", "integration"],
+  "passed": [
+    "POST /api/profile/resume (TXT) -> 200; ats.ats_score=100, ats.issues=[], ats.passes populated; parsed.skills=11 items, parsed.experience=2 roles",
+    "POST /api/profile/github {username:'torvalds'} -> 200; raw.public_repos=12, raw.followers=309449, raw.top_repos populated; analysis.summary + analysis.verified_skills[10] + analysis.strengths present",
+    "POST /api/profile/linkedin (240+ char text) -> 200; parsed.claimed_skills=16 items (Python,Go,Kubernetes,...), soft_skill_signals present",
+    "POST /api/profile/aggregate -> 200; merged.verified_skills, merged.top_strengths, merged.interview_focus_areas populated; merged.recommended_difficulty='senior'",
+    "GET /api/profile/me -> 200; profile contains resume_summary, github_summary, linkedin_summary, ats_score, merged{verified_skills,top_strengths,interview_focus_areas,recommended_difficulty}",
+    "POST /api/interview/start -> 200; session_id=iv_51e5e61c65f1, phase='technical', index=0, total_technical=4, total_mcq=3, question object with question/topic/rubric",
+    "POST /api/interview/{id}/answer (4x technical with {answer:...}) -> phase progresses technical(idx 0->1->2->3) then transitions to phase='mcq' index=0; last_score.overall in 0-100 range (77,15,35,15)",
+    "POST /api/interview/{id}/answer (3x MCQ with {chosen_index:N}) -> mcq idx 0->1->2 then phase='done' with final_score{overall:52, technical:38, communication:62, soft_skills:33, verification_match:80, trust_score:100, recommendation:'NO HIRE'}",
+    "GET /api/interview/{id} -> 200; returns completed session with keys [session_id,user_id,status,phase='done',started_at,ended_at,questions,mcqs,flags,final_score]",
+    "GET /api/interviews -> 200; returns {items:[...]} containing user's sessions with session_id, status, phase, questions",
+    "POST /api/interview/{id}/flag {type:'tab_switch',detail:...} on in-progress session -> 200 {ok:true}"
+  ],
+  "failed": [],
+  "action_items": [
+    "Minor doc note (non-blocking): MCQ answer payload requires field name 'chosen_index' (not 'selected_option'); ensure frontend sends chosen_index. Technical answers use 'answer'.",
+    "Minor doc note: GET /api/interviews returns {items:[]} (not {sessions:[]}) — confirm frontend consumes 'items'.",
+    "Minor doc note: aggregate output fields (verified_skills, top_strengths, interview_focus_areas, recommended_difficulty) live under profile.merged.* in /api/profile/me — confirm frontend reads from merged."
+  ],
+  "success_rate": {"backend": "100% (11/11 targeted endpoints verified)", "frontend": "not tested (scope was backend-only)"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "test_credentials": "Seeded via mongosh per /app/memory/test_credentials.md. session_token=test_session_1782930518798, user_id=test-user-1782930518798, Authorization: Bearer header used."
+}
