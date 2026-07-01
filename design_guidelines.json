@@ -1,0 +1,113 @@
+{
+  "theme": "Light",
+  "archetype": "Archetype 4: Swiss & High-Contrast",
+  "design_philosophy": "Objective, authoritative, and function-first. The AI interview platform acts as a precise analytical tool. UI relies on strict structural grids, sharp typography, and monochrome foundations accented only by functional colors (Signal Red, Action Blue, Success Green).",
+  "colors": {
+    "background_base": "#F4F4F5",
+    "background_surface": "#FFFFFF",
+    "primary": "#0047FF",
+    "primary_hover": "#0038CC",
+    "text_primary": "#09090B",
+    "text_secondary": "#52525B",
+    "success": "#00C251",
+    "warning": "#FF3B30",
+    "border": "#E4E4E7"
+  },
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "IBM Plex Sans",
+    "import_url": "@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@400;600;800&display=swap');",
+    "rules": [
+      "Use Outfit for all headings, tracking-tight for anything above 24px.",
+      "Never use Inter for headings.",
+      "Use uppercase with wide tracking (tracking-widest, text-xs) for labels, table headers, and overlines.",
+      "Keep body text in IBM Plex Sans for a sterile, technical feel."
+    ]
+  },
+  "spacing_and_layout": {
+    "container_padding": "p-8 md:p-12",
+    "grid_strategy": "Control Room Grid (grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6). Use dense, metric-heavy top rows and wider data visualization in bottom rows.",
+    "border_radius": "rounded-none or rounded-sm. Avoid highly rounded corners.",
+    "shadows": "Flat UI. No diffuse shadows. Use 1px solid borders for separation."
+  },
+  "components": {
+    "cards": "Flat white background, 1px solid #E4E4E7 border. Use 'Grid Borders' style where possible.",
+    "buttons": "Square or minimally rounded. Primary is solid #0047FF. Secondary is white with 1px border. Always define hover states (darker bg or border-black).",
+    "inputs": "Shadcn based. Square edges, high contrast focus states (focus:ring-2 focus:ring-[#0047FF]).",
+    "header": "Crystal Glassmorphism (bg-white/70 backdrop-blur-xl border-b border-border/40).",
+    "charts": "Use Recharts or Shadcn charts. Keep colors monochromatic with one highlight color (e.g., Blue for user score, Gray for average)."
+  },
+  "views": [
+    {
+      "name": "Login",
+      "layout": "Split screen. Left: Abstract architecture image with bg-black/10 overlay. Right: Centered OAuth login card.",
+      "data_testids": [
+        "login-google-btn"
+      ]
+    },
+    {
+      "name": "Onboarding",
+      "layout": "Centered stepper column. Generous spacing (gap-8). Dashed border for resume dropzone. Shadcn inputs for GitHub/LinkedIn URLs.",
+      "data_testids": [
+        "onboarding-resume-upload",
+        "onboarding-github-input",
+        "onboarding-linkedin-input",
+        "onboarding-submit-btn"
+      ]
+    },
+    {
+      "name": "Profile Analysis Dashboard",
+      "layout": "Bento Grid. Top-left 'Hero' widget (col-span-4): ATS Score Radial Chart. Top-right (col-span-8): Verified Skills tags. Bottom row: GitHub activity graph and Interview Focus areas.",
+      "data_testids": [
+        "dashboard-ats-score",
+        "dashboard-skills-list",
+        "dashboard-start-interview-btn"
+      ]
+    },
+    {
+      "name": "Interview Session",
+      "layout": "Two-column. Left (col-span-3): Persistent proctoring status, timer, question progress. Right (col-span-9): Chat interface. AI messages left-aligned gray, User right-aligned blue.",
+      "data_testids": [
+        "interview-chat-input",
+        "interview-send-btn",
+        "interview-timer",
+        "interview-warning-alert"
+      ]
+    },
+    {
+      "name": "MCQ Round",
+      "layout": "Injected into chat. Radio group cards with hover states. Must select to proceed.",
+      "data_testids": [
+        "mcq-option-radio",
+        "mcq-submit-btn"
+      ]
+    },
+    {
+      "name": "Final Report",
+      "layout": "Editorial-style vertical flow. Massive 'HIRE' / 'NO HIRE' badge (text-6xl). Accordion for per-question breakdown.",
+      "data_testids": [
+        "report-overall-score",
+        "report-hire-badge",
+        "report-question-accordion"
+      ]
+    }
+  ],
+  "image_urls": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1531591022136-eb8b0da1e6d0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhYnN0cmFjdCUyMGFyY2hpdGVjdHVyZSUyMG1pbmltYWx8ZW58MHx8fHwxNzgyOTI5NjU0fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Modern abstract white architecture. Use as the left-side cover image on the login page."
+    },
+    "candidate_avatar": {
+      "url": "https://images.unsplash.com/photo-1758613654360-45f1ff78c0cf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMG5ldXRyYWwlMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc4MjkyOTY1NHww&ixlib=rb-4.1.0&q=85",
+      "description": "Professional portrait for mock candidate profile."
+    }
+  },
+  "icon_library": "@phosphor-icons/react",
+  "instructions_to_main_agent": [
+    "Use Phosphor icons for all interface icons. Run: yarn add @phosphor-icons/react",
+    "Implement the layout with strict grid-cols-12 logic for dashboards.",
+    "Do not use card components with heavy rounded corners. Keep them max rounded-sm.",
+    "Ensure all data-testid attributes are applied to interactive elements.",
+    "For charts, use Shadcn/Recharts and stick to the color palette provided."
+  ]
+}
